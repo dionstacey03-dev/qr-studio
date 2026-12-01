@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ThemeProvider } from './context/ThemeContext';
 import { QRProvider, useQR } from './context/QRContext';
 import { DesktopSidebar, MobileTopBar, MobileFloatingNav } from './components/layout/Navbar';
@@ -26,33 +26,49 @@ const ProxyRedirectHandler: React.FC = () => {
     title: string;
     linkId: string;
   } | null>(null);
+  const handledProxyRef = useRef<string | null>(null);
 
   React.useEffect(() => {
     if (typeof window === 'undefined') return;
     const urlParams = new URLSearchParams(window.location.search);
     const proxyId = urlParams.get('qr_proxy');
 
-    if (proxyId) {
-      // Find matching tracked link or fallback
-      const found = trackedLinks.find((l) => l.id === proxyId);
-      const targetUrl = found ? found.targetUrl : 'https://apple.com';
-      const title = found ? found.title : 'QR Destination';
+    if (!proxyId || handledProxyRef.current === proxyId) return;
+    handledProxyRef.current = proxyId;
 
-      // Record click telemetry
-      recordClick(proxyId);
-
-      setRedirectInfo({ targetUrl, title, linkId: proxyId });
-
-      // Clean browser history URL and redirect after 1.5s splash
-      const timer = setTimeout(() => {
-        window.location.replace(targetUrl);
-      }, 1400);
-
-      return () => clearTimeout(timer);
+    const found = trackedLinks.find((link) => link.id === proxyId);
+    if (!found) {
+      // Destinations are currently stored locally, so never send an unknown
+      // tracked ID to an unrelated fallback destination.
+      setRedirectInfo({ targetUrl: '', title: 'Tracked QR unavailable', linkId: proxyId });
+      return;
     }
+
+    recordClick(proxyId);
+    setRedirectInfo({ targetUrl: found.targetUrl, title: found.title, linkId: proxyId });
+
+    const timer = setTimeout(() => {
+      window.location.replace(found.targetUrl);
+    }, 1400);
+
+    return () => clearTimeout(timer);
   }, [trackedLinks, recordClick]);
 
   if (!redirectInfo) return null;
+
+  if (!redirectInfo.targetUrl) {
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950 text-center">
+        <div className="max-w-md space-y-4 rounded-3xl border border-amber-500/30 bg-slate-900 p-8">
+          <h2 className="text-xl font-bold text-white">Tracked QR unavailable</h2>
+          <p className="text-sm text-slate-300">
+            This QR destination is saved only in the browser that created it. QR Studio does not yet provide a hosted redirect service, so this tracked link cannot be resolved on this device.
+          </p>
+          <a href="/" className="text-sm font-semibold text-blue-400 underline">Open QR Studio</a>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-xl animate-fade-in text-center">
