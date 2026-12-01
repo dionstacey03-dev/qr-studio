@@ -109,13 +109,7 @@ export const QRClicksAnalytics: React.FC = () => {
       value: count,
     }));
 
-    return entries.length > 0
-      ? entries
-      : [
-          { name: 'iPhone (iOS)', value: 1 },
-          { name: 'Android', value: 1 },
-          { name: 'Mac (Safari)', value: 1 },
-        ];
+    return entries;
   }, [clickEvents]);
 
   // Browser Breakdown
@@ -194,14 +188,14 @@ export const QRClicksAnalytics: React.FC = () => {
         <div>
           <div className="flex items-center gap-2.5">
             <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-              QR Clicks & Scan Analytics
+              Local QR Click Analytics
             </h1>
             <span className="text-xs px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 font-bold border border-blue-500/20">
-              Live Proxy
+              Local Tracking
             </span>
           </div>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Real-time scan counter and telemetry for trackable QR codes, visualized with Apple Liquid Glass.
+            Click events are recorded only in this browser. Cross-device scan analytics require a hosted redirect service, which is not currently configured.
           </p>
         </div>
 
