@@ -169,7 +169,7 @@ export const QRGenerator: React.FC = () => {
                           </span>
                         </div>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                          Proxies this URL to count scans and record device models in your dashboard.
+                          Records test scans in this browser only. Scans from other devices are not collected without a hosted redirect service.
                         </p>
                       </div>
                     </div>
