@@ -46,13 +46,15 @@ const ProxyRedirectHandler: React.FC = () => {
 
     recordClick(proxyId);
     setRedirectInfo({ targetUrl: found.targetUrl, title: found.title, linkId: proxyId });
-
-    const timer = setTimeout(() => {
-      window.location.replace(found.targetUrl);
-    }, 1400);
-
-    return () => clearTimeout(timer);
   }, [trackedLinks, recordClick]);
+
+  React.useEffect(() => {
+    if (!redirectInfo?.targetUrl) return;
+    const timer = setTimeout(() => {
+      window.location.replace(redirectInfo.targetUrl);
+    }, 1400);
+    return () => clearTimeout(timer);
+  }, [redirectInfo]);
 
   if (!redirectInfo) return null;
 
